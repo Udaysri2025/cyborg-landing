@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>CYBORG // AUGMENTED FUTURE (Extended)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    /* ========== CSS CUSTOM PROPERTIES (DYNAMIC MODE SWITCHING) ========== */
+    :root {
+      --bg-primary: #0a0a0a;
+      --bg-card: rgba(10, 10, 10, 0.8);
+      --text-primary: #c0c0c0;
+      --text-secondary: #999;
+      --neon-cyan: #00ffff;
+      --neon-magenta: #ff00ff;
+      --border-glow: rgba(0, 255, 255, 0.3);
+      --card-border: rgba(0, 255, 255, 0.2);
+      --shadow-cyan: 0 0 15px rgba(0, 255, 255, 0.5);
+      --shadow-magenta: 0 0 15px rgba(255, 0, 255, 0.5);
+      --scanline-opacity: 0.03;
+      --button-bg: transparent;
+      --button-text: #00ffff;
+      --footer-border: rgba(0, 255, 255, 0.2);
+      --footer-color: #555;
+    }
+
+    body.light-mode {
+      --bg-primary: #f0f2f5;
+      --bg-card: rgba(255, 255, 255, 0.9);
+      --text-primary: #1a1a1a;
+      --text-secondary: #444;
+      --neon-cyan: #0055ff;
+      --neon-magenta: #aa00ff;
+      --border-glow: rgba(0, 85, 255, 0.4);
+      --card-border: rgba(0, 85, 255, 0.25);
+      --shadow-cyan: 0 0 15px rgba(0, 85, 255, 0.4);
+      --shadow-magenta: 0 0 15px rgba(170, 0, 255, 0.4);
+      --scanline-opacity: 0.01;
+      --button-bg: #0055ff;
+      --button-text: #ffffff;
+      --footer-border: rgba(0, 85, 255, 0.3);
+      --footer-color: #666;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Share Tech Mono', monospace;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    #particleCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .scanlines {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        to bottom,
+        rgba(0, 255, 255, var(--scanline-opacity)) 50%,
+        rgba(0, 0, 0, 0.1) 50%
+      );
+      background-size: 100% 4px;
+      z-index: 1;
+      pointer-events: none;
+      animation: scanMove 8s linear infinite;
+    }
+    @keyframes scanMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 100px; }
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1200px;
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Navigation */
+    nav {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border-glow);
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.8rem;
+      letter-spacing: 0.3rem;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px var(--neon-cyan), 0 0 25px var(--neon-cyan);
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: #aaa;
+      text-decoration: none;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2rem;
+      transition: 0.3s;
+      position: relative;
+    }
+    body.light-mode .nav-links a {
+      color: #333;
+    }
+    .nav-links a:hover {
+      color: var(--neon-magenta);
+      text-shadow: 0 0 8px var(--neon-magenta);
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0%;
+      height: 1px;
+      background: var(--neon-magenta);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    /* Hero */
+    .hero {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+    .glitch-wrapper {
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+    .glitch {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(3rem, 10vw, 6rem);
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.5rem;
+      text-shadow: 0 0 15px var(--neon-cyan);
+      position: relative;
+      display: inline-block;
+    }
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.8;
+    }
+    .glitch::before {
+      color: var(--neon-magenta);
+      z-index: -1;
+      animation: glitch1 0.4s infinite ease-in-out alternate-reverse;
+    }
+    .glitch::after {
+      color: var(--neon-cyan);
+      z-index: -2;
+      animation: glitch2 0.5s infinite ease-in-out alternate;
+    }
+    @keyframes glitch1 {
+      0% { transform: translate(0); }
+      20% { transform: translate(-3px, 3px); }
+      40% { transform: translate(3px, -2px); }
+      60% { transform: translate(-2px, -3px); }
+      80% { transform: translate(2px, 2px); }
+      100% { transform: translate(0); }
+    }
+    @keyframes glitch2 {
+      0% { transform: translate(0); clip-path: inset(20% 0 30% 0); }
+      20% { transform: translate(2px, -2px); clip-path: inset(50% 0 10% 0); }
+      40% { transform: translate(-2px, 2px); clip-path: inset(10% 0 60% 0); }
+      60% { transform: translate(2px, 2px); clip-path: inset(40% 0 20% 0); }
+      80% { transform: translate(-2px, -2px); clip-path: inset(20% 0 50% 0); }
+      100% { transform: translate(0); clip-path: inset(30% 0 30% 0); }
+    }
+    .subtitle {
+      font-size: 1.2rem;
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      border-left: 2px solid var(--neon-magenta);
+      padding-left: 1.5rem;
+      text-align: left;
+    }
+    .typing-container {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 3rem;
+      color: var(--neon-cyan);
+      font-size: 1.1rem;
+    }
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      height: 1.2em;
+      background: var(--neon-magenta);
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    .cta-button {
+      background: var(--button-bg);
+      border: 2px solid var(--neon-cyan);
+      color: var(--button-text);
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 1.2rem;
+      padding: 1rem 2.5rem;
+      letter-spacing: 0.2rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 15px rgba(0,255,255,0.5), inset 0 0 15px rgba(0,255,255,0.2);
+      margin-bottom: 1rem;
+    }
+    .cta-button:hover {
+      background: var(--neon-cyan);
+      color: #0a0a0a;
+      box-shadow: 0 0 35px var(--neon-cyan), 0 0 15px var(--neon-cyan) inset;
+      border-color: var(--neon-cyan);
+    }
+    body.light-mode .cta-button:hover {
+      color: #fff;
+    }
+
+    /* Features Grid */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      width: 100%;
+      margin-bottom: 4rem;
+    }
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--card-border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      backdrop-filter: blur(5px);
+      transition: 0.3s;
+      position: relative;
+    }
+    .feature-card:hover {
+      border-color: var(--neon-magenta);
+      box-shadow: 0 0 25px rgba(255, 0, 255, 0.3);
+      transform: translateY(-5px);
+    }
+    .feature-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      color: var(--neon-magenta);
+      text-shadow: 0 0 10px var(--neon-magenta);
+    }
+    .feature-card h3 {
+      font-family: 'Orbitron', sans-serif;
+      color: var(--neon-cyan);
+      margin-bottom: 0.8rem;
+      letter-spacing: 0.1rem;
+    }
+    .feature-card p {
+      color: var(--text-secondary);
+      line-height: 1.5;
+      font-size: 0.9rem;
+    }
+
+    /* ========== NEW SECTIONS ========== */
+    section {
+      width: 100%;
+      margin-bottom: 4rem;
+    }
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2rem;
+      color: var(--neon-cyan);
+      text-align: center;
+      margin-bottom: 2rem;
+      text-shadow: 0 0 10px var(--neon-cyan);
+    }
+
+    /* Pricing Table */
+    .pricing-grid {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+    .pricing-card {
+      background: var(--bg-card);
+      border: 1px solid var(--card-border);
+      padding: 2rem;
+      width: 280px;
+      text-align: center;
+      backdrop-filter: blur(5px);
+      transition: all 0.3s;
+      position: relative;
+    }
+    .pricing-card.recommended {
+      border-color: var(--neon-magenta);
+      box-shadow: 0 0 25px rgba(255,0,255,0.3);
+      transform: scale(1.05);
+    }
+    .pricing-card:hover {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 30px rgba(0,255,255,0.3);
+    }
+    .pricing-card h3 {
+      font-family: 'Orbitron', sans-serif;
+      color: var(--neon-cyan);
+      font-size: 1.5rem;
+    }
+    .price {
+      font-size: 2.5rem;
+      color: var(--neon-magenta);
+      margin: 1rem 0;
+      font-weight: bold;
+    }
+    .pricing-features {
+      list-style: none;
+      margin: 1.5rem 0;
+      color: var(--text-secondary);
+    }
+    .pricing-features li {
+      margin: 0.5rem 0;
+    }
+    .badge {
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      background: var(--neon-magenta);
+      color: #000;
+      padding: 0.3rem 0.8rem;
+      font-size: 0.7rem;
+      font-weight: bold;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    /* FAQ Accordion */
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--card-border);
+      margin-bottom: 1rem;
+      backdrop-filter: blur(5px);
+    }
+    .faq-question {
+      padding: 1rem 1.5rem;
+      font-family: 'Orbitron', sans-serif;
+      color: var(--neon-cyan);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      background: rgba(0, 255, 255, 0.05);
+      color: var(--text-secondary);
+      padding: 0 1.5rem;
+    }
+    .faq-item.active .faq-answer {
+      max-height: 200px;
+      padding: 1rem 1.5rem;
+    }
+    .faq-toggle {
+      font-size: 1.5rem;
+      transition: transform 0.3s;
+    }
+    .faq-item.active .faq-toggle {
+      transform: rotate(45deg);
+    }
+
+    /* Testimonial Carousel */
+    .carousel-container {
+      position: relative;
+      max-width: 700px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(5px);
+      padding: 2rem;
+      text-align: center;
+    }
+    .carousel-slide {
+      display: none;
+    }
+    .carousel-slide.active {
+      display: block;
+    }
+    .testimonial-text {
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      font-style: italic;
+      margin-bottom: 1rem;
+    }
+    .testimonial-author {
+      color: var(--neon-magenta);
+      font-weight: bold;
+    }
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      background: var(--text-secondary);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .dot.active {
+      background: var(--neon-cyan);
+      box-shadow: 0 0 8px var(--neon-cyan);
+    }
+
+    /* Contact Form */
+    .contact-form {
+      max-width: 500px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(5px);
+      padding: 2rem;
+    }
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    .form-group label {
+      display: block;
+      color: var(--neon-cyan);
+      margin-bottom: 0.5rem;
+    }
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.7rem;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid var(--card-border);
+      color: var(--text-primary);
+      font-family: 'Share Tech Mono', monospace;
+    }
+    .form-group textarea {
+      resize: vertical;
+    }
+    .submit-btn {
+      background: transparent;
+      border: 2px solid var(--neon-magenta);
+      color: var(--neon-magenta);
+      font-family: 'Orbitron', sans-serif;
+      padding: 0.8rem 2rem;
+      cursor: pointer;
+      transition: 0.3s;
+      letter-spacing: 0.1rem;
+    }
+    .submit-btn:hover {
+      background: var(--neon-magenta);
+      color: #000;
+      box-shadow: 0 0 20px var(--neon-magenta);
+    }
+    .success-message {
+      display: none;
+      color: var(--neon-cyan);
+      text-align: center;
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+
+    /* Dark/Light Mode Toggle */
+    .mode-toggle {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--bg-card);
+      border: 2px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      font-size: 1.5rem;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      backdrop-filter: blur(5px);
+      transition: 0.3s;
+      box-shadow: 0 0 15px var(--neon-cyan);
+    }
+    .mode-toggle:hover {
+      background: var(--neon-cyan);
+      color: #000;
+    }
+
+    /* Footer */
+    footer {
+      width: 100%;
+      text-align: center;
+      padding: 2rem 0;
+      border-top: 1px solid var(--footer-border);
+      color: var(--footer-color);
+      font-size: 0.8rem;
+      letter-spacing: 0.2rem;
+    }
+
+    /* Glitch on Scroll (class added via JS) */
+    .glitch-scroll {
+      animation: glitchScroll 0.3s ease-out;
+    }
+    @keyframes glitchScroll {
+      0% { transform: translate(0); }
+      20% { transform: translate(-4px, 4px); filter: hue-rotate(90deg); }
+      40% { transform: translate(4px, -2px); }
+      60% { transform: translate(-2px, -4px); }
+      80% { transform: translate(2px, 2px); }
+      100% { transform: translate(0); filter: hue-rotate(0deg); }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links { gap: 1rem; flex-wrap: wrap; justify-content: center; }
+      .pricing-card { width: 100%; }
+    }
+  </style>
+</head>
+<body class="dark-mode">
+  <canvas id="particleCanvas"></canvas>
+  <div class="scanlines"></div>
+
+  <div class="wrapper">
+    <nav>
+      <div class="logo">CYBORG</div>
+      <ul class="nav-links">
+        <li><a href="#">Augments</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <section class="hero">
+      <div class="glitch-wrapper">
+        <h1 class="glitch" data-text="HUMAN 2.0">HUMAN 2.0</h1>
+      </div>
+      <p class="subtitle">
+        Upgrade your biology. Seamless neural integration, synthetic limbs, and quantum-enhanced senses. The future of humanity is not born — it's built.
+      </p>
+      <div class="typing-container">
+        <span id="typing-text"></span>
+        <span class="cursor"></span>
+      </div>
+      <button class="cta-button" onclick="alert('// INITIATING AUGMENTATION SEQUENCE...')">INITIATE UPGRADE</button>
+    </section>
+
+    <!-- Features -->
+    <section class="features">
+      <div class="feature-card">
+        <div class="feature-icon">&#9763;</div>
+        <h3>NEURAL LINK</h3>
+        <p>Direct brain-to-cloud interface with sub-millisecond latency.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#9881;</div>
+        <h3>SYNTHETIC ORGANS</h3>
+        <p>Cybernetically enhanced organs that outperform biological originals by 300%.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#10022;</div>
+        <h3>OPTICAL IMPLANTS</h3>
+        <p>Multi-spectrum vision with AR overlay. See the invisible.</p>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing">
+      <h2 class="section-title">CHOOSE YOUR AUGMENTATION</h2>
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <h3>BASIC</h3>
+          <div class="price">$499</div>
+          <ul class="pricing-features">
+            <li>1 Neural Implant</li>
+            <li>Basic HUD overlay</li>
+            <li>24/7 Support</li>
+          </ul>
+          <button class="submit-btn">SELECT</button>
+        </div>
+        <div class="pricing-card recommended">
+          <span class="badge">POPULAR</span>
+          <h3>ADVANCED</h3>
+          <div class="price">$1,299</div>
+          <ul class="pricing-features">
+            <li>3 Neural Implants</li>
+            <li>Full AR integration</li>
+            <li>Priority support</li>
+            <li>Free firmware updates</li>
+          </ul>
+          <button class="submit-btn">SELECT</button>
+        </div>
+        <div class="pricing-card">
+          <h3>ULTIMATE</h3>
+          <div class="price">$2,999</div>
+          <ul class="pricing-features">
+            <li>Unlimited implants</li>
+            <li>Quantum computing core</li>
+            <li>Personal AI assistant</li>
+            <li>Lifetime warranty</li>
+          </ul>
+          <button class="submit-btn">SELECT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials Carousel -->
+    <section>
+      <h2 class="section-title">WHAT AUGMENTED HUMANS SAY</h2>
+      <div class="carousel-container">
+        <div class="carousel-slide active">
+          <p class="testimonial-text">"The neural link changed everything. I can now process data faster than ever. My productivity skyrocketed."</p>
+          <p class="testimonial-author">— ZARA K., CYBER ANALYST</p>
+        </div>
+        <div class="carousel-slide">
+          <p class="testimonial-text">"Synthetic organs saved my life. I feel stronger and more resilient than I ever did biologically."</p>
+          <p class="testimonial-author">— DR. ALEX R., MEDICAL PIONEER</p>
+        </div>
+        <div class="carousel-slide">
+          <p class="testimonial-text">"The optical implants gave me night vision and augmented data overlays. I can't imagine going back."</p>
+          <p class="testimonial-author">— JIN M., SECURITY SPECIALIST</p>
+        </div>
+        <div class="carousel-dots">
+          <span class="dot active" data-slide="0"></span>
+          <span class="dot" data-slide="1"></span>
+          <span class="dot" data-slide="2"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section id="faq">
+      <h2 class="section-title">FREQUENTLY ASKED QUESTIONS</h2>
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>Is the augmentation reversible?</span>
+          <span class="faq-toggle">+</span>
+        </div>
+        <div class="faq-answer">Most implants can be safely deactivated or removed. Biological integration is designed to be seamless yet non-destructive.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>How long does the procedure take?</span>
+          <span class="faq-toggle">+</span>
+        </div>
+        <div class="faq-answer">Depending on the package, from 2 hours for basic neural link to a full-day session for the ultimate upgrade.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>Is there a warranty?</span>
+          <span class="faq-toggle">+</span>
+        </div>
+        <div class="faq-answer">All our augments come with a minimum 2-year warranty. Ultimate tier includes lifetime coverage.</div>
+      </div>
+    </section>
+
+    <!-- Simulated Contact Form -->
+    <section id="contact">
+      <h2 class="section-title">CONTACT OUR CYBER TEAM</h2>
+      <form class="contact-form" id="contactForm">
+        <div class="form-group">
+          <label for="name">NAME</label>
+          <input type="text" id="name" required>
+        </div>
+        <div class="form-group">
+          <label for="email">EMAIL</label>
+          <input type="email" id="email" required>
+        </div>
+        <div class="form-group">
+          <label for="message">MESSAGE</label>
+          <textarea id="message" rows="4" required></textarea>
+        </div>
+        <button type="submit" class="submit-btn">TRANSMIT</button>
+        <div class="success-message" id="formSuccess">// TRANSMISSION RECEIVED. WE WILL CONTACT YOU.</div>
+      </form>
+    </section>
+
+    <footer>
+      &copy; 2026 CYBORG INDUSTRIES // ALL RIGHTS AUGMENTED
+    </footer>
+  </div>
+
+  <!-- Dark/Light Mode Toggle -->
+  <div class="mode-toggle" id="modeToggle" title="Toggle Dark/Light Mode">☀️</div>
+
+  <script>
+    (function() {
+      // ---------- Particle Network ----------
+      const canvas = document.getElementById('particleCanvas');
+      const ctx = canvas.getContext('2d');
+      let width, height;
+      let particles = [];
+      const PARTICLE_COUNT = 80;
+      const CONNECTION_DIST = 120;
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+      }
+      window.addEventListener('resize', () => {
+        resize();
+        initParticles();
+      });
+
+      class Particle {
+        constructor() {
+          this.x = Math.random() * width;
+          this.y = Math.random() * height;
+          this.vx = (Math.random() - 0.5) * 0.6;
+          this.vy = (Math.random() - 0.5) * 0.6;
+        }
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+          if (this.x < 0 || this.x > width) this.vx *= -1;
+          if (this.y < 0 || this.y > height) this.vy *= -1;
+        }
+        draw(ctx) {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, 2, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(0, 255, 255, 0.7)';
+          ctx.fill();
+        }
+      }
+
+      function initParticles() {
+        particles = [];
+        for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+      }
+
+      function connectParticles(ctx) {
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i+1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            if (dist < CONNECTION_DIST) {
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = 'rgba(0, 255, 255, 0.15)';
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      function animateParticles() {
+        ctx.clearRect(0, 0, width, height);
+        particles.forEach(p => { p.update(); p.draw(ctx); });
+        connectParticles(ctx);
+        requestAnimationFrame(animateParticles);
+      }
+
+      resize();
+      initParticles();
+      animateParticles();
+
+      // ---------- Typing Effect ----------
+      const typingEl = document.getElementById('typing-text');
+      const phrases = ["> Are you ready to transcend?", "> flesh is weak.", "> Embrace the machine.", "> Upgrade now."];
+      let phraseIdx = 0, charIdx = 0, isDeleting = false, currentText = '';
+
+      function typeLoop() {
+        const full = phrases[phraseIdx];
+        if (isDeleting) {
+          currentText = full.substring(0, charIdx - 1);
+          charIdx--;
+        } else {
+          currentText = full.substring(0, charIdx + 1);
+          charIdx++;
+        }
+        typingEl.textContent = currentText;
+        let speed = isDeleting ? 40 : 80;
+        if (!isDeleting && charIdx === full.length) {
+          speed = 1500;
+          isDeleting = true;
+        } else if (isDeleting && charIdx === 0) {
+          isDeleting = false;
+          phraseIdx = (phraseIdx + 1) % phrases.length;
+          speed = 400;
+        }
+        setTimeout(typeLoop, speed);
+      }
+      typeLoop();
+
+      // ---------- FAQ Accordion ----------
+      document.querySelectorAll('.faq-question').forEach(q => {
+        q.addEventListener('click', () => {
+          const item = q.parentElement;
+          item.classList.toggle('active');
+        });
+      });
+
+      // ---------- Testimonial Carousel ----------
+      const slides = document.querySelectorAll('.carousel-slide');
+      const dots = document.querySelectorAll('.dot');
+      let currentSlide = 0;
+      function showSlide(index) {
+        slides.forEach(s => s.classList.remove('active'));
+        dots.forEach(d => d.classList.remove('active'));
+        slides[index].classList.add('active');
+        dots[index].classList.add('active');
+        currentSlide = index;
+      }
+      dots.forEach(dot => {
+        dot.addEventListener('click', () => {
+          showSlide(parseInt(dot.dataset.slide));
+        });
+      });
+      setInterval(() => {
+        showSlide((currentSlide + 1) % slides.length);
+      }, 5000);
+
+      // ---------- Simulated Contact Form ----------
+      document.getElementById('contactForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        document.getElementById('formSuccess').style.display = 'block';
+        this.reset();
+        setTimeout(() => {
+          document.getElementById('formSuccess').style.display = 'none';
+        }, 4000);
+      });
+
+      // ---------- Dark/Light Mode Toggle ----------
+      const body = document.body;
+      const toggleBtn = document.getElementById('modeToggle');
+      toggleBtn.addEventListener('click', () => {
+        body.classList.toggle('light-mode');
+        toggleBtn.textContent = body.classList.contains('light-mode') ? '🌙' : '☀️';
+      });
+
+      // ---------- Scroll-triggered Glitch ----------
+      const glitchTargets = document.querySelectorAll('.section-title, .feature-card, .pricing-card, .carousel-container, .faq-item, .contact-form');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('glitch-scroll');
+            setTimeout(() => entry.target.classList.remove('glitch-scroll'), 300);
+          }
+        });
+      }, { threshold: 0.3 });
+      glitchTargets.forEach(el => observer.observe(el));
+    })();
+  </script>
+</body>
+</html>
